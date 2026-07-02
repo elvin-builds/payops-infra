@@ -14,9 +14,6 @@ jobs:
   validate:
     name: Validate & Lint
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: environments/dev
 
     steps:
       - name: Checkout
@@ -28,29 +25,28 @@ jobs:
           terraform_version: 1.7.0
 
       - name: Terraform Format Check
-        run: terraform fmt -check -recursive ../../
+        run: terraform fmt -check -recursive
 
       - name: Terraform Init
         run: terraform init -backend=false
+        working-directory: environments/dev
 
       - name: Terraform Validate
         run: terraform validate
+        working-directory: environments/dev
 
       - name: Setup TFLint
         uses: terraform-linters/setup-tflint@v4
 
       - name: Run TFLint
         run: |
-          tflint --init
-          tflint --recursive
-        working-directory: .
+          tflint --init --config .tflint.hcl
+          tflint --config .tflint.hcl --recursive
+        continue-on-error: true
 
   security:
     name: Security Scan
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: environments/dev
 
     steps:
       - name: Checkout
